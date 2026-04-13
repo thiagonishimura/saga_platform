@@ -1,0 +1,26 @@
+services:
+  hub:
+    build: .
+    image: saga_hub_custom
+    container_name: saga_hub
+    restart: always
+    volumes:
+      - ./config/jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
+      - ./branding:/srv/jupyterhub/branding
+      - ./templates:/srv/jupyterhub/templates
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /home:/home
+    ports:
+      #- "8000:8000" Original
+      # Amarra a porta 8000 ao IP interno 127.0.0.1
+      - "127.0.0.1:8000:8000"
+    environment:
+      - DOCKER_NETWORK_NAME=saga_network
+    networks:
+      - saga_network
+
+networks:
+  saga_network:
+    name: saga_network
+    driver: bridge

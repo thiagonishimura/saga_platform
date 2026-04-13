@@ -1,0 +1,11 @@
+# Segurança e Banco de Dados (NUNCA subir)
+data/
+*.sqlite
+.env
+
+# Backups e lixo de desenvolvimento
+*copy*
+*.log
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,237 @@
+{% extends "page.html" %}
+
+{% block title %}SAGA{% endblock %}
+{% block favicon %}
+<link rel="icon" href="{{ base_url }}custom/logo_saga.png" type="image/png">
+{% endblock %}
+{% block nav_bar %}{% endblock %}
+{% block header %}{% endblock %}
+{% block announcement %}{% endblock %}
+
+{% block stylesheet %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    /* Reaproveitando a exata mesma textura da tela anterior */
+    body {
+        background-image: linear-gradient(135deg, rgba(15, 76, 58, 0.85) 0%, rgba(26, 122, 92, 0.85) 100%), 
+                          url('{{ base_url }}custom/background.jpg') !important;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #ffffff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #header, .nav-wrapper, .navbar, .announcement { display: none !important; }
+
+    /* Barra Superior com a logo Branca */
+    .saga-top-bar {
+        display: flex;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.2);
+        padding: 12px 30px;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        box-sizing: border-box;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .saga-top-bar img { max-height: 50px; margin-right: 20px; }
+    .saga-top-bar span { font-size: 15px; color: #fff; font-weight: 300; }
+    .saga-top-bar b { font-weight: 700; color: #ffca28; font-size: 17px; }
+
+    /* Cartão de Carregamento Centralizado */
+    .spawn-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 40px 50px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        width: 100%;
+        max-width: 550px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #333;
+        text-align: center;
+    }
+
+    .spawn-card h3 {
+        color: #0b3d2c;
+        font-weight: 700;
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+    
+    .spawn-subtitle {
+        color: #666;
+        font-size: 13px;
+        margin-bottom: 30px;
+    }
+
+    /* Estilização da Barra de Progresso Animada */
+    .progress {
+        height: 22px;
+        background-color: #e9ecef;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 25px 0;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,.1);
+    }
+
+    .progress-bar {
+        background-color: #007bb5; /* Azul SAGA */
+        background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+        background-size: 1rem 1rem;
+        animation: progress-bar-stripes 1s linear infinite;
+        height: 100%;
+        transition: width .6s ease;
+    }
+
+    @keyframes progress-bar-stripes {
+        0% { background-position: 1rem 0; }
+        100% { background-position: 0 0; }
+    }
+
+    #progress-message {
+        font-weight: 600;
+        color: #0b3d2c;
+        margin-bottom: 5px;
+    }
+
+    #progress-details {
+        font-size: 12px;
+        color: #777;
+    }
+
+    /* Estilo do Log de Eventos (Terminal Look) */
+    #progress-log {
+        text-align: left;
+        margin-top: 25px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+    }
+    
+    #progress-log summary {
+        cursor: pointer;
+        outline: none;
+        color: #007bb5;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    #progress-log-events {
+        background-color: #1e1e1e;
+        color: #00ff00; /* Verde terminal hacker */
+        font-family: monospace;
+        font-size: 11px;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 10px;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+
+    /* Faixa Inferior Fixa Centralizada */
+    .absolute-bottom {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.25);
+        padding: 9px 0;
+        text-align: center;
+        font-size: 11px;
+        color: #e0e0e0;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="saga-top-bar">
+    <img src="{{ base_url }}custom/logo_saga.png" alt="SAGA">
+    <span><b>SAGA</b> Sistema de Análise Geoespacial da Amazônia</span>
+</div>
+
+<div class="spawn-card">
+    <h3><i class="fa fa-rocket" style="margin-right: 10px; color: #ffca28;"></i> Preparando o Ambiente</h3>
+    <div class="spawn-subtitle">Por favor, aguarde enquanto alocamos sua instância selecionada.</div>
+
+    <p id="progress-message">Iniciando servidor...</p>
+    
+    <div class="progress">
+        <div id="progress-bar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;">
+            <span class="sr-only">0% Completo</span>
+        </div>
+    </div>
+    
+    <p id="progress-details"></p>
+
+    <details id="progress-log">
+        <summary><i class="fa fa-terminal"></i> Log de Eventos do Sistema</summary>
+        <div id="progress-log-events"></div>
+    </details>
+</div>
+
+<div class="absolute-bottom">
+    <span>INPE - Coordenação Espacial da Amazônia (COEAM)</span>
+</div>
+{% endblock %}
+
+{% block script %}
+{{ super() }}
+<script>
+    // Recupera a URL da API do JupyterHub de forma segura
+    const progressUrl = "{{ progress_url | safe }}";
+    
+    if (progressUrl) {
+        // Abre o canal de comunicação em tempo real com o Docker
+        const evtSource = new EventSource(progressUrl);
+        const progressBar = document.getElementById('progress-bar');
+        const progressMessage = document.getElementById('progress-message');
+        const logEvents = document.getElementById('progress-log-events');
+
+        // A cada pulso do Docker, essa função é executada
+        evtSource.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            
+            // 1. Faz a barra de progresso andar
+            if (data.progress !== undefined) {
+                progressBar.style.width = data.progress + '%';
+            }
+            
+            // 2. Atualiza a mensagem acima da barra
+            if (data.html_message !== undefined) {
+                progressMessage.innerHTML = data.html_message;
+            } else if (data.message !== undefined) {
+                progressMessage.innerText = data.message;
+            }
+
+            // 3. Escreve no nosso Log (Estilo Terminal Hacker)
+            if (data.message) {
+                logEvents.innerHTML += '<div><span style="color: #ffca28;">[SYS]</span> ' + data.message + '</div>';
+                logEvents.scrollTop = logEvents.scrollHeight; // Rola a barrinha sempre para a última linha
+            }
+
+            // 4. O GATILHO DE SUCESSO: O Docker avisou que a máquina está pronta!
+            if (data.ready) {
+                evtSource.close();
+                // Dá a ordem para a página recarregar e jogar o usuário no JupyterLab
+                window.location.reload();
+            }
+        };
+
+        // Fallback de Segurança: Se a internet piscar ou o canal falhar, 
+        // ele recarrega a página sozinho após alguns segundos para tentar forçar a entrada.
+        evtSource.onerror = function() {
+            setTimeout(() => window.location.reload(), 4000);
+        };
+    }
+</script>
+{% endblock %}

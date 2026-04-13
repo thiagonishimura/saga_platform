@@ -1,0 +1,256 @@
+{% extends "page.html" %}
+
+{% block title %}SAGA{% endblock %}
+{% block favicon %}
+<link rel="icon" href="{{ base_url }}custom/logo_saga.png" type="image/png">
+{% endblock %}
+{% block nav_bar %}{% endblock %}
+{% block header %}{% endblock %}
+{% block announcement %}{% endblock %}
+
+{% block stylesheet %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    /* Fundo COEAM - Textura com Marca d'água Amazônia e degradê translúcido */
+    body {
+        background-image: linear-gradient(135deg, rgba(15, 76, 58, 0.85) 0%, rgba(26, 122, 92, 0.85) 100%), 
+                          url('{{ base_url }}custom/background.jpg') !important;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #ffffff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    #header, .nav-wrapper, .navbar, .announcement { display: none !important; }
+
+    /* Barra Superior com a logo Branca */
+    .saga-top-bar {
+        display: flex;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.2);
+        padding: 12px 30px;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        box-sizing: border-box;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .saga-top-bar img { max-height: 50px; margin-right: 20px; }
+    .saga-top-bar span { font-size: 15px; color: #fff; font-weight: 300; }
+    .saga-top-bar b { font-weight: 700; color: #ffca28; font-size: 17px; }
+
+    /* Cartão Central minimalista estilo Material Design */
+    .login-card {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 40px 45px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        width: 100%;
+        max-width: 310px;
+        position: absolute;
+        top: 45%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #333;
+    }
+
+    .language-selector { font-size: 11px; color: #777; margin-bottom: 20px; cursor: pointer; }
+    .login-card img.logo-coeam { max-width: 120px; margin-bottom: 5px; }
+
+    .coeam-subtitle {
+        color: #0b3d2c; /* Sua escolha de verde escura */
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 30px;
+        letter-spacing: 0.3px;
+    }
+
+    /* Inputs Minimalistas com Ícone Integrado (Apenas Linha Inferior) */
+    .input-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #999;
+        transition: border-color 0.3s;
+    }
+    
+    .input-group:focus-within { border-bottom: 2px solid #007bb5; }
+    .input-group i { color: #555; font-size: 17px; width: 25px; text-align: center; margin-right: 12px; }
+    .input-group input {
+        flex: 1;
+        border: none;
+        padding: 10px 0;
+        font-size: 14px;
+        background: transparent;
+        box-shadow: none !important;
+        outline: none;
+    }
+
+    .form-actions { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #777; margin-bottom: 25px; gap: 8px; }
+    .form-actions a { color: #007bb5; text-decoration: none; }
+
+    .btn-entrar {
+        background-color: #007bb5;
+        color: white;
+        border-radius: 20px;
+        padding: 11px 45px;
+        font-weight: 600;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .btn-entrar:hover { background-color: #005f8c; }
+
+    .signup-link { margin-top: 30px; font-size: 11px; color: #777; }
+    .signup-link a { color: #007bb5; text-decoration: none; font-weight: 600; }
+
+    /* 🔥 O RODAPÉ DAS LOGOS - Reintroduzindo a pílula de alto contraste */
+    .footer-logos-wrapper {
+        position: absolute;
+        bottom: 55px; /* Alinhamento elegante */
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    
+    .footer-logos-dock {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 35px;
+        background: rgba(255, 255, 255, 0.95); /* Quase totalmente branca para contraste absoluto */
+        padding: 15px 50px; /* Mais generoso para logos maiores */
+        border-radius: 60px; /* Formato de pílula elegante */
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3); /* Sombra para descolar do fundo */
+    }
+    
+    .footer-logos-dock img { 
+        max-height: 75px; /* 🔥 LOGOS BASTANTE MAIORES! */
+        transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .footer-logos-dock img:hover { 
+        transform: scale(1.1); /* Efeito suave de destaque ao passar o mouse */
+    }
+
+    /* Faixa Inferior Fixa Centralizada */
+    .absolute-bottom {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.25);
+        padding: 10px 0;
+        text-align: center;
+        font-size: 11px;
+        color: #e0e0e0;
+    }
+
+    /* SISTEMA DE BALÕES (COPIAR DO SIGNUP PARA MANTER PADRÃO) */
+    .saga-toast-container {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999;
+        width: 100%;
+        max-width: 450px;
+    }
+    .saga-toast {
+        padding: 16px 24px;
+        border-radius: 8px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        animation: dropDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    .saga-toast-danger { background-color: #d32f2f; border: 2px solid #b71c1c; }
+    @keyframes dropDown {
+        from { transform: translateY(-40px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="saga-toast-container" id="toastContainer"></div>
+
+<div class="saga-top-bar">
+    <img src="{{ base_url }}custom/logo_saga.png" alt="SAGA">
+    <span><b>SAGA</b> Sistema de Análise Geoespacial da Amazônia</span>
+</div>
+
+<div class="login-card">
+    <div class="language-selector">Português (Brasil) <i class="fa fa-chevron-down" style="font-size:9px;"></i></div>
+    
+    <img src="{{ base_url }}custom/logo_coeam.png" alt="COEAM" class="logo-coeam">
+    <div class="coeam-subtitle">Coordenação Espacial da Amazônia</div>
+    
+    <form action="{{ login_url }}?next={{ next }}" method="post" role="form">
+        <input type="hidden" name="_xsrf" value="{{ xsrf }}">
+        
+        <div class="input-group">
+            <i class="fa fa-user"></i>
+            <input type="text" autocapitalize="off" autocorrect="off" name="username" placeholder="Usuário" required autofocus>
+        </div>
+        
+        <div class="input-group">
+            <i class="fa fa-key"></i>
+            <input type="password" name="password" placeholder="Senha" required>
+        </div>
+
+        <div class="form-actions">
+            <label><input type="checkbox" name="remember"> Mantenha-me conectado</label>
+            <a href="javascript:void(0);" onclick="mostrarAvisoSenha()">Esqueceu sua senha?</a>
+        </div>
+        
+        <button type="submit" class="btn-entrar">Entrar</button>
+    </form>
+    
+    <div class="signup-link">
+        Ou <a href="/saga/hub/signup">Cadastre novo usuário</a>
+    </div>
+</div>
+
+<div class="footer-logos-wrapper">
+    <div class="footer-logos-dock">
+        <img src="{{ base_url }}custom/logo_saga_color.png" alt="SAGA Color"> <img src="{{ base_url }}custom/capacitree.png" alt="Capacitree">
+        <img src="{{ base_url }}custom/deter.png" alt="DETER Amazônia">
+        <img src="{{ base_url }}custom/biomas.png" alt="Biomas BR">
+    </div>
+</div>
+
+<div class="absolute-bottom">
+    <span>INPE - Coordenação Espacial da Amazônia (COEAM)</span>
+</div>
+
+<script>
+    function mostrarAvisoSenha() {
+        var container = document.getElementById('toastContainer');
+        container.innerHTML = `
+            <div class="saga-toast saga-toast-danger">
+                <i class="fa fa-user-shield"></i> Falar com o Administrador para alteração de senha.
+            </div>
+        `;
+        
+        // Opcional: Remove o balão após 5 segundos
+        setTimeout(function() {
+            container.innerHTML = '';
+        }, 5000);
+    }
+</script>
+
+{% endblock %}

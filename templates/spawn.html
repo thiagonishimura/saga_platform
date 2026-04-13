@@ -1,0 +1,243 @@
+{% extends "page.html" %}
+
+{% block title %}SAGA{% endblock %}
+{% block favicon %}
+<link rel="icon" href="{{ base_url }}custom/logo_saga.png" type="image/png">
+{% endblock %}
+{% block nav_bar %}{% endblock %}
+{% block header %}{% endblock %}
+{% block announcement %}{% endblock %}
+
+{% block stylesheet %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<style>
+    /* Fundo COEAM - Textura com Marca d'água Amazônia */
+    body {
+        background-image: linear-gradient(135deg, rgba(15, 76, 58, 0.85) 0%, rgba(26, 122, 92, 0.85) 100%), 
+                          url('{{ base_url }}custom/background.jpg') !important;
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #ffffff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    .saga-top-bar {
+        display: flex;
+        align-items: center;
+        background-color: rgba(0, 0, 0, 0.2);
+        padding: 12px 30px;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        box-sizing: border-box;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .saga-top-bar img { max-height: 50px; margin-right: 20px; }
+    .saga-top-bar span { font-size: 15px; color: #fff; font-weight: 300; }
+    .saga-top-bar b { font-weight: 700; color: #ffca28; font-size: 17px; }
+
+    /* Cartão Expandido para caber o Carrossel */
+    .spawn-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 40px 50px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        width: 100%;
+        max-width: 650px; /* Mais largo para os cards lado a lado */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #333;
+        text-align: center;
+    }
+
+    .spawn-card h3 {
+        color: #0b3d2c;
+        font-weight: 700;
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+    
+    .spawn-subtitle {
+        color: #666;
+        font-size: 13px;
+        margin-bottom: 30px;
+    }
+
+    /* Esconde o formulário feio original do JupyterHub */
+    #hidden-native-form {
+        display: none !important;
+    }
+
+    /* =========================================
+       O CARROSSEL DE FLORA AMAZÔNICA
+       ========================================= */
+    .carousel-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 40px;
+        padding: 20px 0;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        border-radius: 16px;
+        padding: 25px 15px;
+        width: 160px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        opacity: 0.6;
+        transform: scale(0.9);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* O Card em Destaque (Selecionado) */
+    .profile-card.active {
+        border-color: #007bb5;
+        opacity: 1;
+        transform: scale(1.1);
+        box-shadow: 0 15px 25px rgba(0,123,181,0.2);
+        z-index: 10;
+    }
+
+    .profile-card i {
+        font-size: 35px;
+        color: #0b3d2c;
+        margin-bottom: 15px;
+        transition: color 0.3s;
+    }
+    .profile-card.active i { color: #007bb5; }
+
+    .profile-card h4 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #333;
+    }
+    .profile-card.active h4 { color: #007bb5; }
+
+    .profile-card .specs {
+        font-size: 12px;
+        color: #777;
+        line-height: 1.6;
+    }
+
+    .btn-spawn {
+        background-color: #007bb5;
+        color: white;
+        border-radius: 30px;
+        padding: 14px 50px;
+        font-weight: 600;
+        font-size: 15px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        box-shadow: 0 4px 10px rgba(0,123,181,0.3);
+    }
+    .btn-spawn:hover { background-color: #005f8c; }
+
+    .absolute-bottom {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0.25);
+        padding: 9px 0;
+        text-align: center;
+        font-size: 11px;
+        color: #e0e0e0;
+    }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="saga-top-bar">
+    <img src="{{ base_url }}custom/logo_saga.png" alt="SAGA">
+    <span><b>SAGA</b> Sistema de Análise Geoespacial da Amazônia</span>
+</div>
+
+<div class="spawn-card">
+    <h3>Selecione o Recurso Computacional</h3>
+    <div class="spawn-subtitle">As instâncias estão batizadas com os estratos da nossa flora nativa.</div>
+    
+    <div class="carousel-container">
+        <div class="profile-card" data-internal-value="m-large">
+            <i class="fas fa-seedling"></i>
+            <h4>Açaí</h4>
+            <div class="specs">
+                2 vCPUs<br>
+                12 GB RAM
+            </div>
+        </div>
+
+        <div class="profile-card active" data-internal-value="m-xlarge">
+            <i class="fab fa-pagelines"></i>
+            <h4>Seringueira</h4>
+            <div class="specs">
+                4 vCPUs<br>
+                24 GB RAM
+            </div>
+        </div>
+
+        <div class="profile-card" data-internal-value="m-2xlarge">
+            <i class="fas fa-tree" style="font-size: 40px;"></i>
+            <h4>Samaúma</h4>
+            <div class="specs">
+                8 vCPUs<br>
+                48 GB RAM
+            </div>
+        </div>
+    </div>
+
+    <form enctype="multipart/form-data" id="spawn_form" action="{{ url }}" method="post" role="form">
+        <div id="hidden-native-form">
+            {{ spawner_options_form | safe }}
+        </div>
+        <button type="submit" class="btn-spawn">INICIAR INSTÂNCIA</button>
+    </form>
+</div>
+
+<div class="absolute-bottom">
+    <span>INPE - Coordenação Espacial da Amazônia (COEAM)</span>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.profile-card');
+    // Localiza a caixa de seleção gerada pelo backend do JupyterHub
+    const nativeSelect = document.querySelector('#hidden-native-form select'); 
+
+    // Garante que o select escondido comece no valor do card centralizado
+    if(nativeSelect) {
+        nativeSelect.value = "m-xlarge"; 
+    }
+
+    cards.forEach(card => {
+        card.addEventListener('click', function() {
+            // 1. Remove a classe active de todos
+            cards.forEach(c => c.classList.remove('active'));
+            
+            // 2. Adiciona a classe active no clicado (Fazendo ele crescer)
+            this.classList.add('active');
+            
+            // 3. Atualiza sorrateiramente o formulário escondido
+            if(nativeSelect) {
+                nativeSelect.value = this.getAttribute('data-internal-value');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
