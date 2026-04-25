@@ -50,32 +50,33 @@ cd saga_platform
 docker build -t saga_worker:latest -f Dockerfile.worker .
 ```
 
-**3. Iniciar a Plataforma (Orquestrador):**
+**3. Configurar Permissões (Antes de Iniciar):**
+Antes de subir o orquestrador, defina quem terá acesso à plataforma. Abra o arquivo `config/jupyterhub_config.py` e altere os dois parâmetros de segurança:
+* Defina a lista de usuários autorizados a se cadastrar:
+    `lista_autorizados = ['admin_user', 'user_1', 'user_2', 'user_3']`
+* Defina qual desses usuários será o Administrador do Hub:
+    `c.Authenticator.admin_users = {'admin_user'}`
+
+**4. Iniciar a Plataforma (Orquestrador):**
 ```bash
 docker compose up -d
 ```
 
-**4. Acessar o Sistema:**
+**5. Acessar o Sistema:**
 Navegue para `http://<IP_DO_SERVIDOR>:8000/saga/` no seu navegador web.
+*(Os usuários listados no passo 3 poderão acessar a plataforma, criar a sua própria senha no primeiro login clicando em "Signup" e receberão instantaneamente um cofre de dados isolado no caminho `/home/jovyan`)*.
 
 ---
 
-## 👥 Gestão de Usuários e Permissões
+## 👥 Gestão Contínua de Usuários
 
-O controle de acesso ao SAGA é estrito e gerenciado através da variável `lista_autorizados` no arquivo `jupyterhub_config.py`.
-
-Para adicionar ou remover acesso de pesquisadores:
+Após a plataforma estar em funcionamento, se desejar adicionar ou remover acessos:
 1. Abra o arquivo `config/jupyterhub_config.py`.
-2. Edite a lista de logins autorizados (somente usuários listados podem criar uma senha na área de cadastro do usuário):
-   ```python
-   lista_autorizados = ['admin_user', 'user_1', 'user_2', 'user_3'] #Adicione quantos quiser
-   ```
-3. Reinicie apenas o contêiner do Hub para aplicar as novas regras:
+2. Edite a `lista_autorizados`.
+3. Aplique as regras reiniciando o Hub:
    ```bash
    docker restart saga_hub
    ```
-
-*(O usuário acessará a plataforma, criará sua própria senha no primeiro login e receberá instantaneamente um cofre de dados isolado no caminho `/home/jovyan`)*.
 
 ---
 
@@ -83,7 +84,7 @@ Para adicionar ou remover acesso de pesquisadores:
 
 * `docker-compose.yml`: Definição da topologia de rede, serviços do JupyterHub e banco de dados SQLite.
 * `Dockerfile.worker`: Receita completa de infraestrutura da imagem de processamento, incluindo IDEs, motores espaciais e injeções de parâmetros.
-* `config/jupyterhub_config.py`: Regras de roteamento, definição de limites de CPU/RAM (Spawners) e mapeamento de volumes persistentes.
+* `config/jupyterhub_config.py`: Regras de roteamento, definição de limites de CPU/RAM (Spawners), segurança e mapeamento de volumes persistentes.
 * `branding/`: Logomarcas, ícones institucionais e identidades visuais injetadas na interface durante o *build*.
 
 ---
