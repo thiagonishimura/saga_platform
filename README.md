@@ -68,7 +68,7 @@ Para adicionar ou remover acesso de pesquisadores:
 1. Abra o arquivo `config/jupyterhub_config.py`.
 2. Edite a lista de logins autorizados (somente usuários listados podem criar uma senha na área de cadastro do usuário):
    ```python
-   lista_autorizados = ['user1', 'user2', 'user3', 'user4', 'user5', 'user6', 'user7']
+   lista_autorizados = ['admin_user', 'user_1', 'user_2', 'user_3'] #Adicione quantos quiser
    ```
 3. Reinicie apenas o contêiner do Hub para aplicar as novas regras:
    ```bash
