@@ -8,11 +8,15 @@ c.JupyterHub.db_url = 'sqlite:////data/jupyterhub.sqlite'
 # Define que a URL base da plataforma agora começa com /saga/
 c.JupyterHub.base_url = '/saga/'
 
+# O endereço de ligação (Bind) do Hub
+# 0.0.0.0 permite conexões de todas as interfaces na porta 8000
+c.JupyterHub.bind_url = 'http://0.0.0.0:8000'
+
 # ==============================================================================
 # IDENTIDADE VISUAL E UI (SAGA CUSTOMIZADO)
 # ==============================================================================
 # Definimos a lista oficial uma única vez para usar no Backend e no Frontend
-lista_autorizados = ['thiago', 'david', 'kaio', 'renan', 'sadeck', 'breno', 'noeli']
+lista_autorizados = ['admin_user', 'user_1', 'user_2', 'user_3'] # Adicione quantos necessários
 
 # 1. Logo padrão e Mensagem (Para as páginas internas e Painel Admin)
 c.JupyterHub.logo_file = '/srv/jupyterhub/branding/logo_saga.png'
@@ -37,27 +41,10 @@ c.JupyterHub.extra_handlers = [
 # AUTENTICAÇÃO E SEGURANÇA (Native Authenticator)
 # ==============================================================================
 c.JupyterHub.authenticator_class = 'nativeauthenticator.NativeAuthenticator'
-c.Authenticator.admin_users = {'thiago'}
+c.Authenticator.admin_users = {'admin_user'} # <--- Defina o administrador aqui
 # Usando a nossa lista oficial como a barreira de segurança do Hub
 c.Authenticator.allowed_users = set(lista_autorizados) 
 c.NativeAuthenticator.open_signup = True
-
-# ==============================================================================
-# GATILHO DE INFRAESTRUTURA (Criação Dinâmica de Pastas)
-# ==============================================================================
-def create_dir_hook(spawner):
-    username = spawner.user.name
-    # Criamos a pasta física no servidor Ubuntu
-    volume_path = f'/home/{username}'
-    
-    if not os.path.exists(volume_path):
-        os.makedirs(volume_path, mode=0o755, exist_ok=True)
-    
-    # 🔥 O SEGREDO: Garantimos que o utilizador do Docker (1000) é dono de tudo
-    # Isso resolve o erro de 'not writable' que vimos no log
-    os.system(f'chown -R 1000:100 {volume_path}')
-
-c.Spawner.pre_spawn_hook = create_dir_hook
 
 # ==============================================================================
 # ORQUESTRAÇÃO DE CONTAINERS E REDE
@@ -118,16 +105,9 @@ c.Spawner.http_timeout = 600
 c.Spawner.start_timeout = 600
 
 # ==============================================================================
-# GESTÃO DE VOLUMES E INJEÇÃO ESTÉTICA NO JUPYTERLAB
+# GESTÃO DE VOLUMES E PERSISTÊNCIA
 # ==============================================================================
-# Aqui definimos TODOS os volumes em um único dicionário para não quebrar o ProfilesSpawner
 c.DockerSpawner.volumes = {
-    # 1. Mapeamento da pasta pessoal do usuário (Persistência de Dados)
-    '/home/{username}': '/home/jovyan/work',
-    
-    # 2. Injeta a nossa logo por cima do ícone clássico (.ico)
-    '/home/thiago/saga_platform/branding/logo_saga.png': '/opt/conda/share/jupyter/lab/static/favicon.ico',
-    
-    # 3. Injeta o arquivo que muda o nome da aba para "SAGA"
-    '/home/thiago/saga_platform/config/page_config.json': '/opt/conda/share/jupyter/lab/settings/page_config.json'
+    # 🔥 O COFRE PERMANENTE: Os dados não são apagados no logout.
+    'saga-vault-{username}': '/home/jovyan'
 }

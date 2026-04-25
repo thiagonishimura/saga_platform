@@ -97,4 +97,74 @@ RUN python -m ipykernel install --name geospatial --display-name "Python (Geospa
 RUN mkdir -p /var/lib/rstudio-server /var/run/rstudio-server && \
     chown -R 1000:100 /home/jovyan /opt/conda/share/jupyter /etc/rstudio /var/lib/rstudio-server /var/run/rstudio-server
 
+# =========================================================
+# 🛠️ CONFIGURAÇÕES DE SISTEMA OPERACIONAL (ROOT)
+# =========================================================
+USER root
+
+# 1. Limpeza e Desativação do bloqueio de tela
+RUN apt-get update && \
+    apt-get remove -y xfce4-screensaver light-locker xscreensaver && \
+    apt-get autoremove -y
+
+# 2. Instalação de Motores Geoespaciais e Dependências do SITS
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    cmake \
+    libssl-dev \
+    libxml2-dev \
+    libcurl4-openssl-dev \
+    libgdal-dev \
+    libgeos-dev \
+    libproj-dev \
+    libudunits2-dev \
+    libsqlite3-dev \
+    libv8-dev \
+    libharfbuzz-dev \
+    libfribidi-dev \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# 3. Bibliotecas Base do R via Ubuntu (Apenas as garantidas no repositório oficial)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    r-cran-sf \
+    r-cran-tidyverse \
+    r-cran-matrix \
+    r-cran-caret \
+    r-cran-randomforest \
+    r-cran-rcpp \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# 4. Instalação do Pacote SITS e ML Avançado (Compilação Nativa)
+# Como o sistema agora tem o cmake e compiladores C++, o R compilará o XGBoost com sucesso.
+RUN Rscript -e "install.packages(c('terra', 'fs', 's2', 'sits'), dependencies = TRUE, repos='https://cloud.r-project.org/')"
+
+# =========================================================
+# 5. CONFIGURAÇÃO DE LIMITE DE UPLOAD JUPYTER (2GB)
+# =========================================================
+RUN mkdir -p /etc/jupyter && \
+    echo "c.ServerApp.max_body_size = 2147483648" >> /etc/jupyter/jupyter_server_config.py && \
+    echo "c.NotebookApp.max_body_size = 2147483648" >> /etc/jupyter/jupyter_notebook_config.py && \
+    chown -R 1000:100 /etc/jupyter
+
+# =========================================================
+# 6. IDENTIDADE VISUAL EMBUTIDA (PORTABILIDADE SAGA)
+# =========================================================
+# Copia o favicon do SAGA nativamente para dentro da imagem
+COPY branding/logo_saga.png /opt/conda/share/jupyter/lab/static/favicon.ico
+
+# Cria o diretório de settings do JupyterLab e um JSON em branco para evitar crash
+RUN mkdir -p /opt/conda/share/jupyter/lab/settings && \
+    echo "{}" > /opt/conda/share/jupyter/lab/settings/page_config.json && \
+    chown -R 1000:100 /opt/conda/share/jupyter/lab/settings /opt/conda/share/jupyter/lab/static/favicon.ico
+
+# =========================================================
+# 7. DOWNGRADE VS CODE (FIX TELA BRANCA DA ATUALIZAÇÃO)
+# =========================================================
+# Forçamos a versão 4.19.1 (estável) para corrigir o roteamento cego do proxy.
+# Colocado no final da imagem propositalmente para não quebrar o cache de compilação do R e QGIS.
+USER root
+RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version 4.19.1
+
+# Retornamos para o usuário padrão
 USER ${NB_UID:-1000}
