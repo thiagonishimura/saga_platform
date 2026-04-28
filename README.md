@@ -1,6 +1,6 @@
 # SAGA Platform - Sistema de Análise Geoespacial da Amazônia 🌍🛰️
 
-O **SAGA Platform** é um ecossistema conteinerizado de alto desempenho desenvolvido no **INPE/COEAM** de Belém do Pará. A plataforma foi projetada para fornecer um ambiente de Ciência de Dados Geoespaciais robusto, escalável e de fácil distribuição, permitindo que pesquisadores e alunos executem análises complexas diretamente do navegador.
+O **SAGA Platform** é um ecossistema conteinerizado de alto desempenho desenvolvido no **INPE/COEAM** de Belém do Pará. A plataforma foi projetada para fornecer um ambiente de Ciência de Dados Geoespaciais robusto, escalável e de fácil distribuição, permitindo que pesquisadores, bolsistas e colaboradores executem análises complexas, utilizando um servidor robusto, diretamente do navegador.
 
 ## ✨ Diferenciais da Arquitetura SAGA
 
@@ -9,7 +9,7 @@ O **SAGA Platform** é um ecossistema conteinerizado de alto desempenho desenvol
 * **Processamento Geoespacial Nativo:** Ambiente R otimizado com compilação em C++ para bibliotecas de alto impacto como `sits`, `terra`, `sf` e `randomForest`.
 * **Ingestão de Big Data (Upload de 2GB):** Suporte nativo para upload de arquivos pesados (até 2 GB), ideal para grandes mosaicos de imagens multiespectrais.
 * **Gestão Inteligente de Recursos:** Orquestração via JupyterHub com perfis de hardware dinâmicos (**Açaí**, **Seringueira** e **Samaúma**).
-* **Persistência Garantida:** Embora os contêineres sejam efêmeros (removidos no logout para poupar recursos), os dados do usuário são mantidos em volumes persistentes (`saga-vault`), garantindo que nenhum trabalho seja perdido.
+* **Persistência Garantida:** Embora os contêineres sejam efêmeros (removidos no logout para poupar recursos), os dados do usuário são mantidos em volumes persistentes, garantindo que nenhum trabalho seja perdido.
 
 ---
 
@@ -64,7 +64,9 @@ docker compose up -d
 
 **5. Acessar o Sistema:**
 Navegue para `http://<IP_DO_SERVIDOR>:8000/saga/` no seu navegador web.
-*(Os usuários listados no passo 3 poderão acessar a plataforma, criar a sua própria senha no primeiro login clicando em "Signup" e receberão instantaneamente um cofre de dados isolado no caminho `/home/jovyan`)*.
+*(Os usuários listados no passo 3 poderão acessar a plataforma, criar a sua própria senha no primeiro login clicando em "Cadastre novo usuário" e receberão instantaneamente um cofre de dados isolado no caminho `/home/jovyan`)*.
+
+*Lembrando que no momento de cadastrar a senha, o usuário deve informar o mesmo usuário fornecido e cadastrado na lista de autorizados do **passo 3**.*
 
 ---
 
