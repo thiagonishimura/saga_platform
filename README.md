@@ -82,6 +82,23 @@ Após a plataforma estar em funcionamento, se desejar adicionar ou remover acess
 
 ---
 
+## 🛡️ Configuração de Segurança para Domínio Local
+
+Como o SAGA opera no domínio local `http://coeam.inpe.br`, navegadores baseados no Chromium (Chrome/Edge) bloqueiam recursos essenciais como **Service Workers** por padrão. Para garantir o funcionamento total do VS Code Web (botões de código e markdown), siga as instruções abaixo:
+
+### Implementação via GPO (Active Directory)
+Para administradores da rede COEAM, configure a seguinte política para que os usuários não precisem realizar ajustes manuais:
+
+1. **Caminho**: `Configuração do Computador > Modelos Administrativos > Google > Google Chrome`
+2. **Política**: *Origins or hostname patterns for which restrictions on insecure origins should not apply*
+3. **Valor**: `http://coeam.inpe.br`
+
+### Persistência de Extensões no Docker
+As extensões do VS Code (Python, Jupyter) agora são instaladas em um diretório global (`/opt/vscode-extensions`) no `Dockerfile.worker`. Isso evita que as ferramentas "sumam" quando o volume da pasta `/home/jovyan` é montado.
+
+### Troubleshooting: "Open in Text Editor"
+Se o notebook Jupyter abrir apenas como texto, certifique-se de que a política de segurança acima está ativa acessando `chrome://policy` no navegador do cliente.
+
 ## 📂 Estrutura e Organização do Projeto
 
 * `docker-compose.yml`: Definição da topologia de rede, serviços do JupyterHub e banco de dados SQLite.
