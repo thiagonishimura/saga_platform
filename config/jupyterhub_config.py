@@ -16,7 +16,7 @@ c.JupyterHub.bind_url = 'http://0.0.0.0:8000'
 # IDENTIDADE VISUAL E UI (SAGA CUSTOMIZADO)
 # ==============================================================================
 # Definimos a lista oficial uma única vez para usar no Backend e no Frontend
-lista_autorizados = ['admin_user', 'user_1', 'user_2', 'user_3'] # Adicione quantos necessários
+lista_autorizados = ['thiago', 'david', 'kaio', 'breno', 'sadeck', 'renan', 'noeli'] # Adicione quantos necessários
 
 # 1. Logo padrão e Mensagem (Para as páginas internas e Painel Admin)
 c.JupyterHub.logo_file = '/srv/jupyterhub/branding/logo_saga.png'
@@ -41,7 +41,7 @@ c.JupyterHub.extra_handlers = [
 # AUTENTICAÇÃO E SEGURANÇA (Native Authenticator)
 # ==============================================================================
 c.JupyterHub.authenticator_class = 'nativeauthenticator.NativeAuthenticator'
-c.Authenticator.admin_users = {'admin_user'} # <--- Defina o administrador aqui
+c.Authenticator.admin_users = {'thiago'} # <--- Defina o administrador aqui
 # Usando a nossa lista oficial como a barreira de segurança do Hub
 c.Authenticator.allowed_users = set(lista_autorizados) 
 c.NativeAuthenticator.open_signup = True

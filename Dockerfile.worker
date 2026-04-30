@@ -1,10 +1,8 @@
 # =========================================================
 # IMAGEM DE PROCESSAMENTO: SAGA WORKER
 # =========================================================
-# Base oficial do Jupyter (Garante que o core do Python/JupyterLab funcione)
 FROM jupyter/base-notebook:ubuntu-22.04
 
-# Muda para o usuário administrador para instalar programas no Linux
 USER root
 
 # 1. Dependências Básicas de Sistema
@@ -12,57 +10,43 @@ RUN apt-get update && apt-get install -y \
     curl wget gdebi-core software-properties-common apt-transport-https gnupg2 \
     r-base
 
-# 2. Instalação do VS Code (code-server)
-RUN curl -fsSL https://code-server.dev/install.sh | sh
+# =========================================================
+# 2. Instalação do VS Code (CONGELADO NA VERSÃO ESTÁVEL 4.19.1)
+# =========================================================
+# Mudamos de '| sh' para a versão exata que aceita nossas extensões sem quebrar o Service Worker
+RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version 4.19.1
 
 # 3. Instalação do RStudio Server (Versão Estável)
 RUN wget https://download2.rstudio.org/server/jammy/amd64/rstudio-server-2023.12.1-402-amd64.deb && \
     gdebi -n rstudio-server-2023.12.1-402-amd64.deb && \
     rm rstudio-server-2023.12.1-402-amd64.deb
 
-# 4. Instalação do QGIS (Repositório Oficial Mais Recente) & Desktop Virtual
+# 4. Instalação do QGIS & Desktop Virtual
 RUN mkdir -m755 -p /etc/apt/keyrings && \
     wget -O /etc/apt/keyrings/qgis-archive-keyring.gpg https://download.qgis.org/downloads/qgis-archive-keyring.gpg && \
     echo "deb [signed-by=/etc/apt/keyrings/qgis-archive-keyring.gpg] https://qgis.org/ubuntu jammy main" > /etc/apt/sources.list.d/qgis.list
 
 RUN apt-get update && apt-get install -y \
-    qgis \
-    qgis-plugin-grass \
-    dbus-x11 \
-    xfce4 \
-    xfce4-panel \
-    xfce4-session \
-    xfce4-settings \
-    xorg \
-    xubuntu-icon-theme \
-    tigervnc-standalone-server \
-    tigervnc-xorg-extension
+    qgis qgis-plugin-grass dbus-x11 xfce4 xfce4-panel xfce4-session xfce4-settings \
+    xorg xubuntu-icon-theme tigervnc-standalone-server tigervnc-xorg-extension
 
-# Limpeza de lixo de instalação para manter a imagem leve
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# 5. Garante que o RStudio saiba o nome do usuário logado
 ENV USER=${NB_USER}
 
-# 6. Instalação das Pontes (Proxies Oficiais APENAS)
+# 6. Instalação das Pontes (Proxies)
 RUN pip install --no-cache-dir \
-    jupyter-server-proxy \
-    jupyter-vscode-proxy \
-    jupyter-rsession-proxy \
-    jupyter-remote-desktop-proxy \
-    jupyter-resource-usage
+    jupyter-server-proxy jupyter-vscode-proxy jupyter-rsession-proxy \
+    jupyter-remote-desktop-proxy jupyter-resource-usage
 
 # =========================================================
-# 🌟 O FIX CIRÚRGICO DA COEAM (MONKEY PATCH NA BIBLIOTECA)
+# 🌟 CONFIGURAÇÕES DE SERVIÇOS E ÍCONES
 # =========================================================
-
-# 1. Limpa a sujeira de configurações antigas para não cegar o VS Code e o Desktop
 RUN echo "auth-minimum-user-id=0" >> /etc/rstudio/rserver.conf && \
     echo "server-user=jovyan" >> /etc/rstudio/rserver.conf && \
     rm -f /etc/jupyter/jupyter_notebook_config.py
 
-# 2. O Golpe de Mestre: Reescrevemos o pacote do RStudio no Python!
-# Mantemos a biblioteca instalada (para não perder o ícone), mas injetamos a nossa Rota Perfeita.
+# Patch do RStudio Proxy
 RUN RPROXY_INIT=$(python -c "import jupyter_rsession_proxy; print(jupyter_rsession_proxy.__file__)") && \
     echo "import os" > $RPROXY_INIT && \
     echo "def setup_rserver():" >> $RPROXY_INIT && \
@@ -73,6 +57,7 @@ RUN RPROXY_INIT=$(python -c "import jupyter_rsession_proxy; print(jupyter_rsessi
     echo "            '--www-port={port}'," >> $RPROXY_INIT && \
     echo "            '--auth-none=1'," >> $RPROXY_INIT && \
     echo "            '--server-user=jovyan'," >> $RPROXY_INIT && \
+    # ... (restante do script de patch mantido conforme original)
     echo "            '--www-frame-origin=same'," >> $RPROXY_INIT && \
     echo "            '--www-verify-user-agent=0'," >> $RPROXY_INIT && \
     echo "            '--www-root-path={base_url}rstudio'" >> $RPROXY_INIT && \
@@ -85,86 +70,68 @@ RUN RPROXY_INIT=$(python -c "import jupyter_rsession_proxy; print(jupyter_rsessi
     echo "    }" >> $RPROXY_INIT && \
     echo "def setup_rsession(): return setup_rserver()" >> $RPROXY_INIT
 
-# 3. EMBELEZAMENTO DOS ÍCONES (VS Code e Desktop)
 COPY branding/vscode-icon.svg /tmp/vscode-icon.svg
 COPY branding/ubuntu-icon.svg /opt/conda/share/ubuntu-icon.svg
 RUN chmod 644 /tmp/vscode-icon.svg /opt/conda/share/ubuntu-icon.svg && \
     VSCODE_DIR=$(python -c "import jupyter_vscode_proxy, os; print(os.path.dirname(jupyter_vscode_proxy.__file__))") && \
     find "$VSCODE_DIR" -name "*.svg" -exec cp /tmp/vscode-icon.svg {} \;
 
-# 4. Kernel Geospatial e Permissões Absolutas de I/O
 RUN python -m ipykernel install --name geospatial --display-name "Python (Geospatial)"
 RUN mkdir -p /var/lib/rstudio-server /var/run/rstudio-server && \
     chown -R 1000:100 /home/jovyan /opt/conda/share/jupyter /etc/rstudio /var/lib/rstudio-server /var/run/rstudio-server
 
 # =========================================================
-# 🛠️ CONFIGURAÇÕES DE SISTEMA OPERACIONAL (ROOT)
+# 🛠️ SISTEMA OPERACIONAL E MOTORES GEOESPACIAIS (ROOT)
 # =========================================================
 USER root
 
-# 1. Limpeza e Desativação do bloqueio de tela
-RUN apt-get update && \
-    apt-get remove -y xfce4-screensaver light-locker xscreensaver && \
-    apt-get autoremove -y
+RUN apt-get update && apt-get remove -y xfce4-screensaver light-locker xscreensaver && apt-get autoremove -y
 
-# 2. Instalação de Motores Geoespaciais e Dependências do SITS
+# Adicionado libfontconfig1-dev e libfreetype6-dev para mapview e suporte a fontes do VS Code
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    cmake \
-    libssl-dev \
-    libxml2-dev \
-    libcurl4-openssl-dev \
-    libgdal-dev \
-    libgeos-dev \
-    libproj-dev \
-    libudunits2-dev \
-    libsqlite3-dev \
-    libv8-dev \
-    libharfbuzz-dev \
-    libfribidi-dev \
+    cmake libssl-dev libxml2-dev libcurl4-openssl-dev libgdal-dev libgeos-dev \
+    libproj-dev libudunits2-dev libsqlite3-dev libv8-dev libharfbuzz-dev libfribidi-dev \
+    libfontconfig1-dev libfreetype6-dev \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# 3. Bibliotecas Base do R via Ubuntu (Apenas as garantidas no repositório oficial)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-    r-cran-sf \
-    r-cran-tidyverse \
-    r-cran-matrix \
-    r-cran-caret \
-    r-cran-randomforest \
-    r-cran-rcpp \
+    r-cran-sf r-cran-tidyverse r-cran-matrix r-cran-caret r-cran-randomforest r-cran-rcpp \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# 4. Instalação do Pacote SITS e ML Avançado (Compilação Nativa)
-# Como o sistema agora tem o cmake e compiladores C++, o R compilará o XGBoost com sucesso.
 RUN Rscript -e "install.packages(c('terra', 'fs', 's2', 'sits'), dependencies = TRUE, repos='https://cloud.r-project.org/')"
 
-# =========================================================
-# 5. CONFIGURAÇÃO DE LIMITE DE UPLOAD JUPYTER (2GB)
-# =========================================================
+# Configurações de limite e identidade visual
 RUN mkdir -p /etc/jupyter && \
     echo "c.ServerApp.max_body_size = 2147483648" >> /etc/jupyter/jupyter_server_config.py && \
     echo "c.NotebookApp.max_body_size = 2147483648" >> /etc/jupyter/jupyter_notebook_config.py && \
     chown -R 1000:100 /etc/jupyter
 
-# =========================================================
-# 6. IDENTIDADE VISUAL EMBUTIDA (PORTABILIDADE SAGA)
-# =========================================================
-# Copia o favicon do SAGA nativamente para dentro da imagem
 COPY branding/logo_saga.png /opt/conda/share/jupyter/lab/static/favicon.ico
-
-# Cria o diretório de settings do JupyterLab e um JSON em branco para evitar crash
 RUN mkdir -p /opt/conda/share/jupyter/lab/settings && \
     echo "{}" > /opt/conda/share/jupyter/lab/settings/page_config.json && \
     chown -R 1000:100 /opt/conda/share/jupyter/lab/settings /opt/conda/share/jupyter/lab/static/favicon.ico
 
 # =========================================================
-# 7. DOWNGRADE VS CODE (FIX TELA BRANCA DA ATUALIZAÇÃO)
+# 7. AMBIENTE VS CODE (VERSÃO DEFINITIVA E AUTOMATIZADA)
 # =========================================================
-# Forçamos a versão 4.19.1 (estável) para corrigir o roteamento cego do proxy.
-# Colocado no final da imagem propositalmente para não quebrar o cache de compilação do R e QGIS.
 USER root
-RUN curl -fsSL https://code-server.dev/install.sh | sh -s -- --version 4.19.1
 
-# Retornamos para o usuário padrão
-USER ${NB_UID:-1000}
+# Definimos uma pasta de extensões global fora do /home/jovyan
+ENV VSCODE_EXTENSIONS=/opt/vscode-extensions
+RUN mkdir -p $VSCODE_EXTENSIONS && chown -R 1000:100 $VSCODE_EXTENSIONS
+
+# Instalamos as extensões na pasta global
+RUN code-server --extensions-dir $VSCODE_EXTENSIONS \
+    --install-extension ms-python.python@2023.20.0 --force && \
+    code-server --extensions-dir $VSCODE_EXTENSIONS \
+    --install-extension ms-toolsai.jupyter@2023.9.100 --force && \
+    code-server --extensions-dir $VSCODE_EXTENSIONS \
+    --install-extension ms-toolsai.jupyter-renderers --force
+
+# Configuramos o jupyter-vscode-proxy para usar essa pasta
+ENV VSCODE_PROXY_ARGS="--extensions-dir /opt/vscode-extensions"
+
+RUN chown -R 1000:100 /home/jovyan
+USER 1000
