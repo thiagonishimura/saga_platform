@@ -204,29 +204,11 @@
 
 <script>
     document.getElementById('signupForm').addEventListener('submit', function(e) {
-        // Pega o que o usuário digitou e converte para minúsculas
-        var inputUsername = document.querySelector('input[name="username"]').value.trim().toLowerCase();
         var p1 = document.getElementById('pass1').value;
         var p2 = document.getElementById('pass2').value;
-
-        // 1. A Lista Oficial do SAGA escrita diretamente no Frontend (Resolve o erro do Jinja)
-        var allowedUsers = ['thiago', 'david', 'kaio', 'renan', 'sadeck', 'breno', 'noeli'];
-        
         var toastContainer = document.getElementById('toastContainer');
 
-        // VALIDAÇÃO A: O usuário pertence à COEAM?
-        if (!allowedUsers.includes(inputUsername)) {
-            e.preventDefault(); // Corta a comunicação com o servidor
-            
-            toastContainer.innerHTML = `
-                <div class="saga-toast saga-toast-danger">
-                    <i class="fa fa-ban"></i> Acesso Negado: Usuário sem autorização. Entre em contato com o suporte do INPE/COEAM.
-                </div>
-            `;
-            return; // Encerra o script aqui
-        }
-
-        // VALIDAÇÃO B: As senhas coincidem?
+        // VALIDAÇÃO: As senhas coincidem?
         if (p1 !== p2) {
             e.preventDefault(); 
             

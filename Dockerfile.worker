@@ -95,6 +95,16 @@ RUN apt-get update && \
     libfontconfig1-dev libfreetype6-dev \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Instalação da Stack de Ciência de Dados (Otimizada para CPU / Sem TensorFlow)
+RUN pip install --no-cache-dir \
+    "numpy<2.0" \
+    rasterio \
+    scikit-learn \
+    matplotlib \
+    joblib \
+    scipy \
+    pandas
+
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     r-cran-sf r-cran-tidyverse r-cran-matrix r-cran-caret r-cran-randomforest r-cran-rcpp \

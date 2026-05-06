@@ -14,7 +14,8 @@ services:
     ports:
       #- "8000:8000" Original
       # Amarra a porta 8000 ao IP interno 127.0.0.1
-      - "127.0.0.1:8000:8000"
+      #- "127.0.0.1:8000:8000"
+      - "8000:8000"
     environment:
       - DOCKER_NETWORK_NAME=saga_network
     networks:

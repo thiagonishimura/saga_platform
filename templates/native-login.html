@@ -198,6 +198,25 @@
     
     <img src="{{ base_url }}custom/logo_coeam.png" alt="COEAM" class="logo-coeam">
     <div class="coeam-subtitle">Coordenação Espacial da Amazônia</div>
+
+    <!-- ADICIONE ESTE BLOCO PARA CAPTURAR MENSAGENS DE ERRO DO BACKEND -->
+    {% if login_error %}
+        <div id="errorBanner" style="background-color: #d32f2f; color: white; padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px; font-weight: bold; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <i class="fa fa-exclamation-triangle" style="margin-right: 8px;"></i> {{ login_error }}
+        </div>
+        
+        <!-- SCRIPT PARA AUTO-OCULTAR O ERRO -->
+        <script>
+            setTimeout(function() {
+                var banner = document.getElementById('errorBanner');
+                if (banner) {
+                    banner.style.transition = "opacity 0.5s ease";
+                    banner.style.opacity = "0";
+                    setTimeout(function() { banner.style.display = "none"; }, 500);
+                }
+            }, 5000); // Some após 5 segundos
+        </script>
+    {% endif %}
     
     <form action="{{ login_url }}?next={{ next }}" method="post" role="form">
         <input type="hidden" name="_xsrf" value="{{ xsrf }}">
